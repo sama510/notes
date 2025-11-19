@@ -1,0 +1,66 @@
+services:
+  ####
+  redis:
+    image: bitnami/redis:latest
+    hostname: portal-redis
+    command: /opt/bitnami/scripts/redis/run.sh --maxmemory 100mb
+    restart: unless-stopped
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    #volumes:
+    #  - ./.data/redis:/bitnami/redis/data
+    networks:
+      - net
+  laravel:
+    image: nginx-php-fpm:php83
+    hostname: notes-manager
+    container_name: notes-manager
+    command: php artisan serve --host 0.0.0.0 --port 8000
+    #command: tail /dev/null -f
+    restart: unless-stopped
+    environment:
+      - APP_NAME=${APP_NAME}
+      - APP_ENV=${APP_ENV}
+      - APP_KEY=${APP_KEY}
+      - APP_DEBUG=${APP_DEBUG}
+      - APP_URL=${APP_URL}
+      - APP_LOCALE=${APP_LOCALE}
+      - APP_TIMEZONE=${APP_TIMEZONE}
+      - TZ=${TZ}
+      - QUEUE_CONNECTION=${QUEUE_CONNECTION}
+      - CACHE_DRIVER=${CACHE_DRIVER}
+      - CACHE_STORE=${CACHE_STORE}
+      - SESSION_DRIVER=${SESSION_DRIVER}
+      - LOG_CHANNEL=${LOG_CHANNEL}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - DB_CONNECTION=${DB_CONNECTION}
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - AUTH_REQUEST_HOST=${AUTH_REQUEST_HOST}
+      - AUTH_CLIENT_ID=${AUTH_CLIENT_ID}
+      - AUTH_CLIENT_SECRET=${AUTH_CLIENT_SECRET}
+      - ELASTICSEARCH_URL=${ELASTICSEARCH_URL}
+      - WKHTML_URL=${WKHTML_URL}
+      - SERVICES_NOTIFICATION_SMS_TEMPLATE_URL=${SERVICES_NOTIFICATION_SMS_TEMPLATE_URL}
+    ports:
+      - 8007:8000
+    volumes:
+      - ./app:/app
+      - ./public_storage:/app/storage/app/public
+      - ./.docker/.composer:/.composer
+      - ./.docker/php/default.conf:/etc/nginx/sites-available/default
+      - ./.docker/php/php.ini:/usr/local/etc/php/conf.d/extra.ini
+      - ./.docker/php/soap.so:/usr/local/lib/php/extensions/no-debug-non-zts-20230831/soap.so
+    networks:
+      - net
+      - db_net
+####
+networks:
+  net:
+    driver: bridge
+  db_net:
+    external: true
